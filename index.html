@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dogsolution – Kutyaiskola Pomázon | Értsd a kutyád!</title>
+<meta name="description" content="Kutyaiskola Pomázon: Kutyaovi, alapfokú és középfokú tanfolyamok pozitív megerősítéssel. Ingyenes kipróbálási lehetőség, jelentkezés online.">
+<link rel="canonical" href="https://dogsolution.hu/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:title" content="Dogsolution – Értsd a kutyád!">
+<meta property="og:description" content="Kutyaiskola Pomázon: tanfolyamok, ingyenes kipróbálás, jelentkezés online.">
+<meta property="og:url" content="https://dogsolution.hu/">
+<meta property="og:image" content="https://dogsolution.hu/draft-assets/hero-group-walk.jpg">
+<meta name="theme-color" content="#F8F4EB">
+<link rel="icon" type="image/svg+xml" href="ds_logo_transparent.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<script>document.documentElement.className+=" js";</script>
+<link rel="stylesheet" href="draft.css?v=19">
+<!--
+=====================================================================
+DRAFT - MOCK ITEMS AND TODO LIST (everything below is NOT final data)
+=====================================================================
+Photos: hero.jpg is the trainer photo (kneeling, offering a hand to a small dog; same file as learn-4.jpg, so learn-4.jpg is NOT used again).
+  Learn card 1 uses hero-group-old.jpg (summer group photo); hero-alt-1.jpg and hero-alt-2.jpg are unused.
+Palette/fonts: natural green + orange palette inspired by martinruetter.com; tokens documented at the top of draft.css:
+  cream/sand/sage/olive + orange accent + warm brown ink. Old site used Playfair Display + DM Sans;
+  this draft uses Source Serif 4 Semibold (hero and section headings) + Source Sans 3 (body); both OFL, full Hungarian coverage (ő, ű), print-friendly.
+1. YouTube strips use REAL data (research/live-data.md, read 2026-12-06): video IDs and titles in plain standard youtube-nocookie iframes (no view counts, chips or custom cards).
+2. Google: REAL 5,0 rating, 3 reviews. Review 1 (Lajos M.) is a REAL excerpt; Bori H. and Gerivalk are real star-only ratings.
+   The 2 text cards (Eszter M., Gábor T.) are MOCK and should be replaced with real text when available.
+   Note: the real review mentions the earlier venue Óbudai-sziget; the page uses the new venue Pomáz, Kőfaragó utca.
+3. Kutyaovi and Középfokú: price, duration, start date, group size, seats status are MOCK.
+   Alapfokú: 75.000 Ft / 11 hét is REAL; its start date, group size and status are MOCK.
+4. Individual lessons removed everywhere (nav, form option, free-step line, legal pages). Napközi és panzió section removed; its colour (var(--olive)) now backs Tudástár.
+5. FAQ answers are MOCK (price, group size, dog age, cancellation, what to bring, vaccinations, free trial).
+6. Legal pages (draft-adatvedelem.html, draft-aszf.html) are sample text ("minta szöveg") and need legal review.
+7. Form endpoint: data-endpoint="TODO"; the form is not wired (see draft.js and the comment at the form).
+8. Tudástár: the 3 long videos (Mu9zuwg9scs, Zxiasaugcdc, prYcFKgXiBk) are stand-ins for the podcast; swap in the actual podcast videos if different.
+   Google Maps iframe in Hol tanulunk uses coordinates 47.6424345,19.0479991 (Pomáz, Kőfaragó utca).
+9. Book cover is hot-linked from libri.hu (permission unchecked); fallback block is shown on error.
+10. Photos: several originals carry a "vasnora" watermark; trainer identity in photos is unconfirmed (see research/image-catalog.md).
+    learn-5.jpg (IMG_2653, black dog looking at owner's hand) and learn-6.jpg (2B9968CF, golden retriever nose to hand) added for learn cards 2 and 6.
+11. Typo fix: the old site had "Étel felévése az utcán"; changed to "Étel felvétele az utcán" (context: the dog must not pick things up from the ground).
+12. Hero/section copy beyond the verbatim "Rólam" text is newly written for this draft. Hero is now only h1 + lead + one "Tanfolyamok" button, with a full-hero dark gradient (no text panel).
+13. No email-launcher links anywhere by design; the email address itself is a button that copies it to the clipboard ("Másolva!"). Sign-up mailbox dogsolutionbudapest@gmail.com
+    (old site) vs info@dogsolution.hu (contact): decide which receives form submissions.
+=====================================================================
+-->
+<style>
+/* index.html only: larger hero text */
+.hero { --hero-shade: 44, 56, 40; background: var(--olive); } /* palette dark green (--olive-deep family) as hero overlay */
+.hero-copy { max-width: 46rem; }
+.hero .btn { text-shadow: none; }
+.hero h1 { font-size: clamp(2.8rem, 9vw, 5.8rem); line-height: 1.08; }
+.hero .lead { font-size: clamp(1.2rem, 2.6vw, 1.55rem); line-height: 1.5; }
+/* brighter photo + bottom fade into the YouTube strip (same --sage-light as .yt-strip) */
+.hero > img { filter: brightness(1.18) saturate(1.08); }
+.hero::before { background: linear-gradient(90deg, rgba(var(--hero-shade),.58) 0%, rgba(var(--hero-shade),.32) 45%, rgba(var(--hero-shade),.06) 100%), rgba(248,244,235,.14); }
+.hero::after { content: ""; position: absolute; inset: auto 0 -2px 0; height: 58%; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(55,70,50,0.000) 0%,rgba(55,70,50,0.012) 10%,rgba(55,70,50,0.045) 20%,rgba(55,70,50,0.100) 30%,rgba(55,70,50,0.180) 40%,rgba(55,70,50,0.300) 50%,rgba(55,70,50,0.450) 60%,rgba(55,70,50,0.620) 70%,rgba(55,70,50,0.780) 80%,rgba(55,70,50,0.920) 90%,rgba(55,70,50,1.000) 100%); }
+.hero-inner { padding-bottom: calc(var(--sp-5) + 1.5rem); }
+/* click-to-advance hero slides: all preloaded, crossfade, no controls */
+.hero { min-height: min(calc(80vh + 50px), 730px); }
+.hero > img.hero-slide { opacity: 0; transition: opacity .6s ease; }
+.hero > img.hero-slide.is-active { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hero > img.hero-slide { transition: none; } }
+@media (max-width: 700px) { .hero::before { background: rgba(var(--hero-shade),.45); } }
+.yt-strip { background: var(--olive); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#tartalom">Ugrás a tartalomra</a>
+
+<!-- Inline icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs><path id="star-shape" d="M10 1.2l2.7 5.6 6.1.8-4.5 4.300 1.100 6.100L10 15.100 4.600 18l1.100-6.100L1.200 7.600l6.100-.8z"/></defs>
+  <symbol id="stars5" viewBox="0 0 100 20"><use href="#star-shape" fill="currentColor"/><use href="#star-shape" x="20" fill="currentColor"/><use href="#star-shape" x="40" fill="currentColor"/><use href="#star-shape" x="60" fill="currentColor"/><use href="#star-shape" x="80" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.400l3.600 2.100-.8 1.400L11 13V7z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.200.8 2 1.900 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v11H5z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M21.400 11.600l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .6 1.400l9 9a2 2 0 0 0 2.800 0l7-7a2 2 0 0 0 0-2.800zM6.500 8a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3z"/></symbol>
+  <symbol id="i-level" viewBox="0 0 24 24"><path d="M4 20h4V10H4zm6 0h4V4h-4zm6 0h4v-7h-4z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3.500A4.500 4.500 0 1 1 7.500 12 4.500 4.500 0 0 1 12 7.500zm0 2A2.500 2.500 0 1 0 14.500 12 2.500 2.500 0 0 0 12 9.500zM17.500 5.800a1.100 1.100 0 1 1-1.100 1.100 1.100 1.100 0 0 1 1.100-1.100z"/></symbol>
+  <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M13.500 22v-8.200h2.800l.4-3.300h-3.200V8.400c0-.9.300-1.600 1.600-1.600h1.700V3.900a22 22 0 0 0-2.400-.1c-2.400 0-4.100 1.500-4.100 4.200v2.500H7.500v3.300h2.800V22z"/></symbol>
+  <symbol id="i-youtube" viewBox="0 0 24 24"><path d="M21.600 7.200a2.500 2.500 0 0 0-1.800-1.800C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.800 2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.800zM10 15V9l5.200 3z"/></symbol>
+  <symbol id="i-spotify" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.500 9.200c3.600-1 7.600-.7 11 1.200M7.200 12.500c3-.8 6-.5 8.800 1M8 15.500c2.400-.6 4.600-.4 6.700.8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="index.html" aria-label="Dogsolution – főoldal"><img src="ds_logo_transparent.svg" width="56" height="56" alt="Dogsolution logó"></a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menü megnyitása">
+    <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
+    <nav class="main-nav" aria-label="Fő navigáció">
+      <ul>
+        <li><a href="#tanfolyamok">Tanfolyamok</a></li>
+        <li><a href="#rolunk">Rólunk</a></li>
+        <li><a href="#velemenyek">Vélemények</a></li>
+        <li><a href="#tudastar">Tudástár</a></li>
+        <li><a href="#jelentkezes">Kapcsolat</a></li>
+      </ul>
+      <a class="btn btn--primary btn--small" href="#jelentkezes">Jelentkezem</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tartalom">
+
+<!-- 1. HERO -->
+<section class="hero" aria-labelledby="hero-cim">
+  <img class="hero-slide is-active" src="draft-assets/hero-slide-4-wide.jpg" width="2030" height="1154" fetchpriority="high" style="object-position:52% 30%" alt="Kutya ugrik át egy akadályt a gazdi mellett">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <h1 id="hero-cim">Értsd a kutyád!</h1>
+      <p class="lead">Célom, hogy kutyáddal minél szabadabb életet élhess: magabiztosan járjatok a belvárosban, felfedezhessétek a parkokat, és a hétköznapi séták is örömök legyenek, nem csak a tanpályán.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="#tanfolyamok">Tanfolyamok</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. YOUTUBE STRIP: REAL most-viewed videos (research/live-data.md); plain standard embeds, no custom card styling -->
+<section class="yt-strip" aria-labelledby="yt-cim">
+  <span class="deco deco--splash deco--c deco--tl" aria-hidden="true"></span>
+  <div class="wrap">
+    <h2 id="yt-cim">Legnézettebb videóink</h2>
+    <div class="vcar" role="region" aria-roledescription="karusszel" aria-label="Legnézettebb videóink">
+      <ul class="vcar-track" tabindex="0">
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/prYcFKgXiBk" title="Videó: A behívás a kutyatartás alfája és omegája." loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/rZS3JlI-mLo" title="Videó: DOG SOLUTION 1. rész – Alap engedelmes feladatok" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/y7w9a6P_okg" title="Videó: Dog Solution 2. rész – Alap engedelmes feladatok" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/aW8WQPuT-xQ" title="Videó: Dog Solution 4. rész – Alap engedelmes feladatok" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/H6y_AiA9avs" title="Videó: Dog Solution 3. rész – Alap engedelmes feladatok" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3. TANFOLYAMOK CÉLJA -->
+<section class="section" id="celok" aria-labelledby="celok-cim">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">A tanfolyamok célja</span>
+      <h2 id="celok-cim">Mit tanulunk</h2>
+      <p>Nem pályán mutatott trükkökre készülünk, hanem a mindennapokra. Hat helyzetet gyakorlunk, amelyekkel gazdiként minden héten találkozol: ezekben leszel magabiztos a kutyáddal.</p>
+    </div>
+    <div class="learn-grid">
+      <article class="learn-card flip">
+        <button type="button" class="flip-btn" aria-expanded="false">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <img class="card-img" src="draft-assets/hero-group-old.jpg" width="1600" height="1067" loading="lazy" alt="Nyári csoportkép a füvön: gazdik és kutyáik együtt, többen oklevelet tartanak a kezükben">
+              <span class="flip-label"><span class="flip-title">Mindennapi kutyás szituációk</span></span>
+            </span>
+            <span class="flip-face flip-back"><span class="flip-text">Megtanulod kezelni azokat a helyzeteket, amelyekkel minden nap szembesülsz: idegenekkel való találkozást, más kutyákkal való kapcsolatot és a városi forgatagot.</span></span>
+          </span>
+        </button>
+      </article>
+      <article class="learn-card flip">
+        <button type="button" class="flip-btn" aria-expanded="false">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <img class="card-img" src="draft-assets/learn-leave-it.jpg" width="1600" height="1066" loading="lazy" alt="Szürke-fehér border collie orrát a fűbe dugva szagol, pórázon">
+              <span class="flip-label"><span class="flip-title">Étel megtagadás</span></span>
+            </span>
+            <span class="flip-face flip-back"><span class="flip-text">Egyszerű, de életmentő készség: a kutyád megtanulja, hogy semmit sem vesz fel a földről, akár csábító illat, akár eldobott falat vár az úton.</span></span>
+          </span>
+        </button>
+      </article>
+      <article class="learn-card flip">
+        <button type="button" class="flip-btn" aria-expanded="false">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <img class="card-img" src="draft-assets/learn-recall.jpg" width="1600" height="1066" loading="lazy" alt="Fekete agárszerű kutya mosolyogva, felemelt farokkal fut a gazdája felé a füvön">
+              <span class="flip-label"><span class="flip-title">Behívás</span></span>
+            </span>
+            <span class="flip-face flip-back"><span class="flip-text">Az egyik legfontosabb készség, és az egyik leginkább türelmet igénylő. Módszereimmel megbízható, örömteli behívást építünk fel bármilyen helyzetben.</span></span>
+          </span>
+        </button>
+      </article>
+      <article class="learn-card flip">
+        <button type="button" class="flip-btn" aria-expanded="false">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <img class="card-img" src="draft-assets/learn-1.jpg" width="1600" height="1199" loading="lazy" alt="Fehér-barna kutya laza pórázon, felfelé figyelve halad a gazdája mellett kúpok között">
+              <span class="flip-label"><span class="flip-title">Ne húzzon a pórázon</span></span>
+            </span>
+            <span class="flip-face flip-back"><span class="flip-text">Kellemes séták, húzás nélkül. A kutyád megtanul laza pórázon melletted járni, hogy a közös séta élmény legyen, ne küzdelem.</span></span>
+          </span>
+        </button>
+      </article>
+      <article class="learn-card flip">
+        <button type="button" class="flip-btn" aria-expanded="false">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <img class="card-img" src="draft-assets/learn-3.jpg" width="1600" height="1200" loading="lazy" alt="Négy kutya fekszik sorban nyugodtan egy városi park gyepén, mögöttük kerítés és fák">
+              <span class="flip-label"><span class="flip-title">Nyugodt várakozás</span></span>
+            </span>
+            <span class="flip-face flip-back"><span class="flip-text">Étteremben, rendelőben vagy vendégségben a kutyád türelmesen, stressz nélkül vár melletted, bárhol is vagytok.</span></span>
+          </span>
+        </button>
+      </article>
+      <article class="learn-card flip">
+        <button type="button" class="flip-btn" aria-expanded="false">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <img class="card-img" src="draft-assets/learn-bond.jpg" width="1600" height="1066" loading="lazy" alt="Férfi guggol a pórázzal a kezében, és egy hámos mopsz felnéz rá a füvön">
+              <span class="flip-label"><span class="flip-title">Gazdi–kutya kapcsolat</span></span>
+            </span>
+            <span class="flip-face flip-back"><span class="flip-text">A képzés alapja a bizalom. Erősítjük a köztetek lévő köteléket, hogy a kutyád ne félelemből, hanem együttműködésből hallgasson rád.</span></span>
+          </span>
+        </button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4. INDULÓ TANFOLYAMOK -->
+<section class="section section--alt" id="tanfolyamok" aria-labelledby="tanf-cim">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Induló tanfolyamok</span>
+      <h2 id="tanf-cim">Válaszd ki a szintet, ami most neked <span class="nowrap">való</span></h2>
+      <p>Hétvégi alkalmak, kis csoportok, szabadtéri gyakorlás. Mindhárom tanfolyamnál látod az árat és a következő indulást.</p>
+    </div>
+    <div class="course-grid">
+
+      <article class="card">
+        <div class="card-media"><img class="card-img" src="draft-assets/course-kutyaovi.jpg" width="1600" height="1066" loading="lazy" alt="Kutyaovi: két kis, vicces mintás overallos kutya ül egymás mellett a füvön"></div>
+        <div class="card-body">
+          <h3>Kutyaovi</h3>
+          <p>Kölyökkutyáknak: emberek és kutyák megismerése, első szabályok, kézből jutalmazás, a bizalom alapjai, játékosan.</p>
+          <ul class="meta">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-level"/></svg><span>Kb. 2–5 hónapos kölyköknek</span></li>
+            <!-- MOCK: group size -->
+            <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span>Csoportméret: legfeljebb 6 kutya</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Ár: 20.000 Ft / hó, folyamatos</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg><span>Következő indulás: <strong>2027. február 6.</strong>, szombaton és vasárnap <strong class="time">reggel 9-től</strong></span></li>
+          </ul>
+          <a class="btn btn--primary" href="#jelentkezes" data-course="Kutyaovi">Jelentkezem</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-media"><img class="card-img" src="draft-assets/course-alapfoku.jpg" width="1600" height="1066" loading="lazy" alt="Alapfokú tanfolyam: egy fekete-barna kutya figyelmesen ül a gazdák és a többi kutya előtt"></div>
+        <div class="card-body">
+          <h3>Alapfokú</h3>
+          <p>Séta pórázon, névre hallgatás, ülj, maradj, fekszik, behívás és alapvető viselkedési szabályok szilárd megalapozása.</p>
+          <ul class="meta">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-level"/></svg><span>Kezdőknek, felnőtt és kamasz kutyákkal is.</span></li>
+            <!-- MOCK: group size -->
+            <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span>Csoportméret: legfeljebb 8 kutya</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Ár: 75.000 Ft / 11 hét</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg><span>Következő indulás: <strong>2027. február 6.</strong>, szombaton és vasárnap <strong class="time">reggel 10-től</strong></span></li>
+          </ul>
+          <a class="btn btn--primary" href="#jelentkezes" data-course="Alapfokú">Jelentkezem</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-media"><img class="card-img" src="draft-assets/course-kozepfoku.jpg" width="1600" height="1066" loading="lazy" alt="Középfokú tanfolyam: egy kutya narancssárga bóját szagol a gazdája mellett"></div>
+        <div class="card-body">
+          <h3>Középfokú</h3>
+          <p>Tudás és kapcsolat mélyítése. Összetettebb gyakorlatok, munka póráz nélkül, behívás erősebb ingerek mellett, étel megtagadása és fókusz gyakorlatok.</p>
+          <ul class="meta">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-level"/></svg><span>Az alapfokút elvégzőknek vagy hasonló alapokkal rendelkezőknek (egyeztetés után).</span></li>
+            <!-- MOCK: group size -->
+            <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span>Csoportméret: legfeljebb 8 kutya</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Ár: 85.000 Ft / 11 hét</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg><span>Következő indulás: <strong>2027. február 6.</strong>, szombaton és vasárnap <strong class="time">reggel 11-től</strong></span></li>
+          </ul>
+          <a class="btn btn--primary" href="#jelentkezes" data-course="Középfokú">Jelentkezem</a>
+        </div>
+      </article>
+    </div>
+
+    <!-- Free first step (individual-lessons line and button removed on request) -->
+    <div class="free-step" id="ingyenes">
+      <div>
+        <span class="eyebrow">Ingyenes első lépés</span>
+        <h3>Nézzük meg együtt, neked való-e</h3>
+        <p>Hozd el a kutyádat, és megnézem, hol tartotok. Vagy ülj be egy órára egy futó tanfolyamba, és próbáld ki, hogy ez neked való-e. Mindez ingyenes.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="#jelentkezes" data-course="Ingyenes kipróbálás">Ingyenes kipróbálást kérek</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. GYIK (answers MOCK, except the location answer). First question = where we train, open by default, with the map. -->
+<section class="section" id="gyik" aria-labelledby="gyik-cim">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">GYIK</span><h2 id="gyik-cim">Gyakori kérdések</h2></div>
+    <div class="faq">
+      <details open><summary>Hol tanulunk?</summary><div class="faq-where"><p><strong><a href="https://www.google.com/maps/place/Pom%C3%A1z,+K%C5%91farag%C3%B3+utca,+2013/@47.6424978,19.0494859,472m/data=!3m1!1e3!4m6!3m5!1s0x4741d652b4581179:0x72c0e1a845c856ff!8m2!3d47.6424345!4d19.0479991!16s%2Fg%2F11sgy7vtq6?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener">Pomáz, Kőfaragó utca</a>.</strong> Elkerített pályán gyakorlunk, a kutyusok biztonságban játszhatnak és dolgozhatnak.</p></div></details>
+      <details><summary>Mennyibe kerül a tanfolyam?</summary><!-- MOCK: answer; Alapfokú 75.000 Ft is real --><p>Az Alapfokú tanfolyam ára 75.000 Ft (11 hét). A Kutyaovi és a Középfokú árát a kártyákon találod. Az ár tartalmazza az összes alkalmat.</p></details>
+      <details><summary>Mekkora egy csoport?</summary><!-- MOCK --><p>Kis csoportokban dolgozunk, legfeljebb 6–8 kutyával, hogy mindenkire jusson figyelem.</p></details>
+      <details><summary>Hány éves lehet a kutya?</summary><!-- MOCK --><p>Kölyökkortól bármilyen életkorban lehet kezdeni. A Kutyaovi a legkisebbeknek, az Alapfokú kamasz és felnőtt kutyáknak is ajánlott.</p></details>
+      <details><summary>Mi van, ha le kell mondanom?</summary><!-- MOCK --><p>Az indulás előtt legalább 7 nappal jelezd, és megbeszéljük a lemondást vagy a következő csoportra való átvitelt. Egy-egy elmulasztott alkalmat pótolni tudunk.</p></details>
+      <details><summary>Mit hozzak magammal?</summary><!-- MOCK --><p>Nyakörvet vagy hámot, pórázt, jutalomfalatot, vizet, tálat, az oltási könyvet és az időjárásnak megfelelő ruhát.</p></details>
+      <details><summary>Milyen oltások szükségesek?</summary><!-- MOCK --><p>Érvényes veszettség elleni és kombinált oltás, valamint féregtelenítés. Kölykök esetén az alapimmunizálás megkezdése után lehet jönni; erről egyeztetünk.</p></details>
+      <details><summary>Hogyan működik az ingyenes kipróbálás?</summary><!-- MOCK --><p>Két lehetőség van: elhozod a kutyádat egy rövid ismerkedésre, vagy beülsz egy órára egy futó tanfolyamba. Mindkettő ingyenes és kötelezettség nélküli. Jelentkezz az űrlapon.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 6. VÉLEMÉNYEK
+  REAL: Google 5,0 / 3 reviews; card 1 (Lajos M.) is a real excerpt (first two paragraphs, verbatim); Bori H. and Gerivalk are real star-only ratings.
+  MOCK: the two text cards (Gábor T., Eszter M.); replace with real reviews when available.
+  Layout: compact fixed-height cards (JS adds class "js" on <html>; without JS the cards show full text, no clamp, no toggle button).
+  Toggle = button.rev-toggle with aria-expanded (see draft.js). -->
+<section class="section section--alt" id="velemenyek" aria-labelledby="vel-cim">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Vélemények</span>
+      <h2 id="vel-cim">Amit a gazdik mondanak</h2>
+    </div>
+    <div class="rating-box">
+      <span class="score" aria-hidden="true">5,0</span>
+      <svg class="stars" role="img" aria-label="Értékelés: 5 az 5-ből" viewBox="0 0 100 20"><use href="#stars5"/></svg>
+      <a href="https://www.google.com/maps/place/Dog+Solution/@47.5492535,19.051518,845m/data=!3m2!1e3!4b1!4m6!3m5!1s0x4741d90079aa92ab:0xffcd23c0b85a7ee4!8m2!3d47.54925!4d19.0563889!16s%2Fg%2F11ypcfjtr8" target="_blank" rel="noopener"><strong>5,0 · 3 Google-vélemény</strong></a>
+    </div>
+    <div class="review-grid">
+      <!-- REAL review (Lajos Molnár, 11 hónapja), verbatim first two paragraphs -->
+      <figure class="review"><svg class="stars" role="img" aria-label="Értékelés: 5 az 5-ből" viewBox="0 0 100 20"><use href="#stars5"/></svg>
+        <blockquote><p>A lehető legjobb kutyaiskola! Csörgő Balázs felettébb jó oktató, tréner! Mind a teljes csapatra, mind egyénekre maximálisan odafigyel. Kedvesen, részletesen beszél minden kutyákat és gazdákat érintő témáról, egyéni kérdésekre is referál, problémás ebek esetében külön is foglalkozik a diákokkal, ill. bemutatja a teljes csoportnak, ilyen helyzeten, mi a teendő.</p>
+        <p>Egy 7 hónapos, minden kutyától rettegő óriás uszkárral mentünk a kezdő, alap engedelmességi tanfolyamra. Néhány hónappal előtte messengeren és telefonon egyeztettünk Balázzsal, aki már ekkor számtalan jó tanáccsal szolgált ismeretlenül is. Kutyánk kiskorában egészségügyileg megviselt volt több betegség miatt, így oltásai is csúsztak, kutyákkal történő szocializálódása késői lett, amely miatt frusztráció alakult ki benne. Már egy szaglászó eb közeledésére is kiszaladt volna a világból. Sokszor nyüszítve menekült a legkisebb kutyától is. ...</p></blockquote>
+        <p class="rev-extra"><a href="https://www.google.com/maps/place/Dog+Solution/@47.5492535,19.051518,845m/data=!3m2!1e3!4b1!4m6!3m5!1s0x4741d90079aa92ab:0xffcd23c0b85a7ee4!8m2!3d47.54925!4d19.0563889!16s%2Fg%2F11ypcfjtr8" target="_blank" rel="noopener">Teljes vélemény a Google-n</a></p>
+        <figcaption><span>Lajos M. · 11 hónapja</span><button type="button" class="rev-toggle" aria-expanded="false">Továbbolvasom</button></figcaption></figure>
+      <!-- MOCK review -->
+      <figure class="review"><svg class="stars" role="img" aria-label="Értékelés: 5 az 5-ből" viewBox="0 0 100 20"><use href="#stars5"/></svg>
+        <blockquote><p>A visszahívás az utolsó héten már parkban is működött, más kutyák mellett. Végre nem kell félnem, hogy elszalad.</p></blockquote>
+        <figcaption><span>Gábor T.</span><button type="button" class="rev-toggle" aria-expanded="false">Továbbolvasom</button></figcaption></figure>
+      <!-- MOCK review -->
+      <figure class="review"><svg class="stars" role="img" aria-label="Értékelés: 5 az 5-ből" viewBox="0 0 100 20"><use href="#stars5"/></svg>
+        <blockquote><p>Már nem eszik fel mindent az utcán, és az étteremben is nyugodtan fekszik az asztal alatt. Hétvégi időpontnak ideális.</p></blockquote>
+        <figcaption><span>Eszter M.</span><button type="button" class="rev-toggle" aria-expanded="false">Továbbolvasom</button></figcaption></figure>
+    </div>
+    <!-- REAL ratings without text -->
+    <ul class="chips" aria-label="További Google-értékelések szöveg nélkül">
+      <li class="chip chip--star"><svg class="stars" role="img" aria-label="Értékelés: 5 az 5-ből" viewBox="0 0 100 20"><use href="#stars5"/></svg><span>Bori H. · 7 hónapja</span></li>
+      <li class="chip chip--star"><svg class="stars" role="img" aria-label="Értékelés: 5 az 5-ből" viewBox="0 0 100 20"><use href="#stars5"/></svg><span>Gerivalk · 8 hónapja</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 7. RÓLAM (text verbatim from research/draft-inputs.md; h4 -> h3 for heading order; link buttons removed) -->
+<section class="section" id="rolunk" aria-labelledby="rolam-cim">
+  <div class="wrap split split--wide-left">
+    <div class="about-copy">
+      <h2 id="rolam-cim">Rólam</h2>
+      <p>Csörgő Balázs vagyok, a Dog Solution alapítója. Több mint tíz éve dolgozom kutyakiképzőként, és hiszek abban, hogy a legfontosabb tanulságok nem a tanpályán, hanem a mindennapokban történnek.</p>
+      <h3>Így született a Dog Solution</h3>
+      <p>Kezdetben terápiás kutyákkal dolgoztam, majd egyre többen kerestek meg különböző nehézségekkel: félelem, rossz szocializáció, szorongás. Eleinte házhoz jártam, ott zajlott a képzés — így vált velem eggyé a Dog Solution, és ma már csoportban is dolgozom.</p>
+      <h3>Tudományos alapok, emberközpontú szemlélet</h3>
+      <p>Etológiai ismeretekre és a legfrissebb kutatásokra támaszkodom. Hiszek a pozitív megerősítésben, és abban, hogy a gazdi-kutya kapcsolat a városi élet valós helyzeteiben épül fel — a forgalmas utcákon, a parkokban és a mindennapi séták során.</p>
+    </div>
+    <img class="about-img" src="draft-assets/about.jpg" width="1212" height="1600" loading="lazy" alt="Csörgő Balázs kutyakiképző naplementében átöleli a malinois kutyáját">
+  </div>
+</section>
+
+<!-- 8. TUDÁSTÁR (dark section: uses the colour of the removed Napközi és panzió section, var(--olive))
+  MOCK: the 3 long-form videos below are REAL videos from the channel, but are only stand-ins for the podcast episodes.
+  TODO: swap in the actual podcast videos if they differ (video IDs: Mu9zuwg9scs, Zxiasaugcdc, prYcFKgXiBk). -->
+<section class="section section--dark" id="tudastar" aria-labelledby="tud-cim">
+  <span class="deco deco--splash deco--a deco--ivory deco--tr" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Tudástár</span>
+      <h2 id="tud-cim">Podcast a kutyás hétköznapokról</h2>
+      <p>Beszélgetések kutyákról és gazdikról: nézd meg a <a class="btn btn--primary kb-inline" href="https://www.youtube.com/@dogsolution5051" target="_blank" rel="noopener"><svg class="icon icon--brand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>YouTube</a>-on, vagy hallgasd meg a <a class="btn btn--primary kb-inline" href="https://open.spotify.com/show/5ACNEApCONbSNBoIIKRXXo" target="_blank" rel="noopener"><svg class="icon icon--brand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#1DB954" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>Spotify</a>-on.</p>
+    </div>
+    <div class="vcar" role="region" aria-roledescription="karusszel" aria-label="Podcast epizódok">
+      <ul class="vcar-track" tabindex="0">
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/GYR5Y_ILTQI" title="Podcast: Dog Solution 14 – A boldog kutya" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/zrBY0KSiVPg" title="Podcast: Dog Solution 13 – Szeretet vagy kötődés?" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/3-lwYNQPwC0" title="Podcast: Dog Solution 12 – A kutya tanítása" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/fHgLHc_8gQY" title="Podcast: Dog Solution 11 – Viselkedési probléma vagy problémás viselkedés?" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/jLuLnGQo8PA" title="Podcast: Dog Solution 10 – Miért fontos a szocializáció?" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/lkDEIh29Uck" title="Podcast: Dog Solution 09 – Kamaszodik a kutya" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/Zxiasaugcdc" title="Podcast: Dog Solution 02 – Hogyan válasszunk kutyát? Boldog kutya, boldog gazda" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+        <li class="vcar-slide"><iframe src="https://www.youtube-nocookie.com/embed/Mu9zuwg9scs" title="Podcast: Dog Solution 01 – Az erdei séta alapjai" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<!-- KÖNYV -->
+<section class="section section--dark section--moss" id="konyv" aria-labelledby="konyv-cim">
+  <div class="wrap">
+    <div class="book">
+      <div>
+        <!-- Cover is hot-linked from libri.hu (permission unchecked); fallback block appears on error -->
+        <img id="book-cover" class="book-cover" src="https://s01.static.libri.hu/cover/d1/7/11908552_4.jpg" width="280" height="420" loading="lazy" alt="Az Értsd a kutyád! – Modern gazdik kézikönyve című könyv borítója" onerror="this.style.display='none';document.getElementById('book-ph').style.display='grid'">
+        <div id="book-ph" class="book-ph" role="img" aria-label="Könyvborító helyett: Értsd a kutyád!">Értsd a kutyád!</div>
+      </div>
+      <div>
+        <span class="eyebrow">A könyv</span>
+        <h2 id="konyv-cim">Értsd a kutyád! – Modern gazdik kézikönyve</h2>
+        <p>Szerzők: Csörgő Balázs és Udvarhelyi-Tóth Kata</p>
+        <button type="button" class="btn btn--primary">Beleolvasok</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. JELENTKEZÉSI ŰRLAP
+  NOT WIRED. Later: POST new FormData(form) to data-endpoint (Formspree / Netlify Forms / own backend) and make sure
+  the message reaches dogsolutionbudapest@gmail.com or info@dogsolution.hu. See submit handler in draft.js. -->
+<section class="section section--alt" id="jelentkezes" aria-labelledby="jel-cim">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Jelentkezés és kapcsolat</span>
+      <h2 id="jel-cim">Jelentkezz, vagy kérdezz bátran</h2>
+      <p>Töltsd ki az űrlapot, és hamarosan jelentkezem.</p>
+    </div>
+    <div class="form-layout">
+      <form class="form" id="jelentkezesi-urlap" action="#" method="post" data-endpoint="TODO" novalidate>
+        <div class="field full">
+          <label for="f-kurzus">Melyik tanfolyam érdekel? *</label>
+          <select id="f-kurzus" name="kurzus" required aria-describedby="f-kurzus-hiba">
+            <option value="">Válassz…</option>
+            <option>Kutyaovi</option>
+            <option>Alapfokú</option>
+            <option>Középfokú</option>
+            <option>Ingyenes kipróbálás</option>
+          </select>
+          <span class="error" id="f-kurzus-hiba" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-nev">Neved *</label>
+          <input id="f-nev" name="nev" type="text" autocomplete="name" required aria-describedby="f-nev-hiba">
+          <span class="error" id="f-nev-hiba" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-kutya">A kutyád neve</label>
+          <input id="f-kutya" name="kutya_neve" type="text" autocomplete="off">
+          <span class="error" id="f-kutya-hiba" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-email">E-mail-címed *</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-hiba">
+          <span class="error" id="f-email-hiba" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-telefon">Telefonszámod</label>
+          <input id="f-telefon" name="telefon" type="tel" autocomplete="tel" pattern="[0-9\s+\-\(\)]{7,}" aria-describedby="f-telefon-hiba">
+          <span class="error" id="f-telefon-hiba" aria-live="polite"></span>
+        </div>
+        <div class="field full">
+          <label for="f-uzenet">Üzenet</label>
+          <textarea id="f-uzenet" name="uzenet" autocomplete="off"></textarea>
+        </div>
+        <div class="field full">
+          <div class="check">
+            <input id="f-gdpr" name="gdpr" type="checkbox" required aria-describedby="f-gdpr-hiba">
+            <label for="f-gdpr">Elolvastam és elfogadom az <a href="draft-adatvedelem.html" target="_blank" rel="noopener">adatkezelési tájékoztatót</a>. *</label>
+          </div>
+          <span class="error" id="f-gdpr-hiba" aria-live="polite"></span>
+        </div>
+        <div class="full">
+          <button class="btn btn--primary" type="submit">Jelentkezés elküldése</button>
+        </div>
+        <div class="full form-status" id="form-status" role="status" aria-live="polite"></div>
+      </form>
+
+      <aside class="contact-card" aria-labelledby="elerh-cim">
+        <h3 id="elerh-cim">Elérhetőségek</h3>
+        <div class="contact-cols">
+          <dl><dt>Telefon</dt>
+          <dd><a href="tel:+36309148883">+36 30 914 8883</a></dd></dl>
+          <dl><dt>E-mail</dt>
+          <dd>
+            <button type="button" class="copy-link" id="email-urlap" data-copy="info@dogsolution.hu" data-status="copy-status-1" aria-label="E-mail cím másolása: info@dogsolution.hu">info@dogsolution.hu</button>
+            <span class="copy-status" id="copy-status-1" aria-live="polite"></span>
+          </dd></dl>
+          <dl><dt>Helyszín</dt>
+          <dd><a href="https://www.google.com/maps/place/Pom%C3%A1z,+K%C5%91farag%C3%B3+utca,+2013/@47.6424978,19.0494859,472m/data=!3m1!1e3!4m6!3m5!1s0x4741d652b4581179:0x72c0e1a845c856ff!8m2!3d47.6424345!4d19.0479991!16s%2Fg%2F11sgy7vtq6?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" aria-label="Pomáz, Kőfaragó utca – megnyitás a Google Térképen (új lapon)">Pomáz, Kőfaragó utca</a></dd></dl>
+          <div class="bring">
+          <h4>Mit hozz?</h4>
+          <ul>
+            <li>nyakörv vagy hám</li>
+            <li>póráz</li>
+            <li>jutalomfalat</li>
+          </ul>
+        </div>
+        </div>
+        <iframe class="map-embed" src="https://www.google.com/maps?q=47.6424345,19.0479991&amp;z=16&amp;output=embed" title="Térkép: Pomáz, Kőfaragó utca" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </aside>
+    </div>
+  </div>
+</section>
+
+
+</main>
+
+<footer class="site-footer">
+  <span class="deco deco--splash deco--c deco--ivory deco--bl" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" aria-label="Dogsolution – főoldal"><img src="ds_logo_transparent.svg" width="72" height="72" alt="Dogsolution logó"></a>
+        <p style="margin-top:1rem">Kutyaiskola Pomázon: tanfolyamokkal segítünk, hogy kutyáddal magabiztosan és szabadabban élhess a mindennapokban.</p>
+      </div>
+      <div>
+        <h2>Kapcsolat</h2>
+        <ul>
+          <li><a href="tel:+36309148883">+36 30 914 8883</a></li>
+          <li>
+            <button type="button" class="copy-link" data-copy="info@dogsolution.hu" data-status="copy-status-2" aria-label="E-mail cím másolása: info@dogsolution.hu">info@dogsolution.hu</button>
+            <span class="copy-status" id="copy-status-2" aria-live="polite"></span>
+          </li>
+          <li><a href="https://www.google.com/maps?q=47.6424345,19.0479991" target="_blank" rel="noopener" aria-label="Pomáz, Kőfaragó utca – megnyitás a Google Térképen (új lapon)">Pomáz, Kőfaragó utca</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Kövess minket</h2>
+        <div class="social">
+          <a href="https://www.instagram.com/dog.solution" target="_blank" rel="noopener" aria-label="Dogsolution az Instagramon"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+          <a href="https://www.facebook.com/dogsolutionbudapest" target="_blank" rel="noopener" aria-label="Dogsolution a Facebookon"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a>
+          <a href="https://www.youtube.com/@dogsolution5051" target="_blank" rel="noopener" aria-label="Dogsolution a YouTube-on"><svg class="icon" aria-hidden="true"><use href="#i-youtube"/></svg></a>
+          <a href="https://open.spotify.com/show/5ACNEApCONbSNBoIIKRXXo" target="_blank" rel="noopener" aria-label="Dogsolution podcast a Spotify-on"><svg class="icon" aria-hidden="true"><use href="#i-spotify"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h2>Jogi információk</h2>
+        <ul>
+          <li><a href="draft-adatvedelem.html">Adatkezelési tájékoztató</a></li>
+          <li><a href="draft-aszf.html">Általános szerződési feltételek</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-bottom">© <span data-year>2026</span> Dogsolution. Minden jog fenntartva.</p>
+  </div>
+</footer>
+
+<script src="draft.js?v=9"></script>
+</body>
+</html>

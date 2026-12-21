@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dogsolution</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display + DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:  '#F2EDE4',
+            sand:   '#E6DDD0',
+            ink:    '#3D3832',
+            bark:   '#52483F',
+            olive:  '#6D7059',
+            accent: '#C4956A',
+            rust:   '#A67B5B',
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body:    ['DM Sans', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: #F2EDE4; color: #3D3832; }
+
+    /* Fade-up animation on scroll */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Staggered delays */
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* Divider line */
+    .rule { border-color: #3D3832; opacity: 0.12; }
+
+    /* Nav link hover */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: #C4956A;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Feature card hover */
+    .feature-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(61, 56, 50, 0.1);
+    }
+
+    /* Completed course cards stay faded after scroll-in */
+    .fade-up.course-card-completed.visible {
+      opacity: 0.5;
+    }
+
+    /* Horizontal course carousel */
+    .courses-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(61, 56, 50, 0.2) transparent;
+    }
+    .courses-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .courses-scroll::-webkit-scrollbar-thumb {
+      background: rgba(61, 56, 50, 0.2);
+      border-radius: 9999px;
+    }
+
+    /* Logo sizing */
+    .brand-logo {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+    .brand-logo-footer {
+      height: 30px;
+      width: auto;
+      display: inline-block;
+      border-radius: 4px;
+      background: transparent;
+    }
+  </style>
+</head>
+
+<body class="relative overflow-x-hidden">
+  <script src="assets.config.js"></script>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="relative z-50 flex items-center justify-between px-8 md:px-16 py-5 border-b border-ink">
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-3">
+      <img data-asset="ds_logo_transparent.svg" alt="Dogsolution logo" class="brand-logo" />
+      <span class="font-display text-xl font-bold tracking-tight">Dogsolution</span>
+    </a>
+
+    <!-- Desktop links -->
+    <ul class="hidden md:flex items-center gap-10 text-sm font-body font-medium">
+      <li><a href="#courses"   class="nav-link">Tanfolyamok</a></li>
+      <li><a href="#about"     class="nav-link">Rólam</a></li>
+
+      <li><a href="#contact"   class="nav-link">Kapcsolat</a></li>
+    </ul>
+
+    <!-- Mobile menu button -->
+    <button id="menu-toggle" class="md:hidden flex flex-col gap-1.5" aria-label="Open menu">
+      <span class="block w-6 h-0.5 bg-bark"></span>
+      <span class="block w-6 h-0.5 bg-bark"></span>
+      <span class="block w-6 h-0.5 bg-bark"></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden md:hidden relative z-40 bg-cream border-b border-ink px-8 py-6 flex flex-col gap-5 text-sm font-medium">
+    <a href="#courses"   class="nav-link">Tanfolyamok</a>
+    <a href="#about"     class="nav-link">Rólam</a>
+
+    <a href="#contact"   class="nav-link">Kapcsolat</a>
+
+  </div>
+
+
+  <!-- ===================== HERO ===================== -->
+  <section class="relative z-10 overflow-hidden">
+
+    <!-- Background image — top half, 70% opacity -->
+    <div class="absolute inset-0"
+         style="filter: brightness(1.18) saturate(1.05);"
+         data-asset="482358707_2692554420953935_5117519970211174291_n.jpg"
+         data-bg-position="center 20%"></div>
+
+    <!-- Gradient overlay so text stays readable -->
+    <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(242,237,228,0.15) 0%, rgba(242,237,228,0.35) 45%, rgba(242,237,228,0.8) 80%, #F2EDE4 100%);"></div>
+
+    <!-- Content -->
+    <div class="relative px-8 md:px-16 pt-24 pb-32 max-w-6xl mx-auto">
+
+      <!-- Headline -->
+      <h1 class="fade-up delay-1 font-display text-5xl md:text-7xl lg:text-8xl leading-tight max-w-4xl mb-8">
+        Értsd a kutyád!
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="fade-up delay-2 text-lg md:text-xl text-ink max-w-xl font-light leading-relaxed mb-12">
+        Célom, hogy kutyáddal minél szabadabb életet élhess: magabiztosan járjatok a belvárosban, felfedezhessétek a parkokat, és a hétköznapi séták is örömök legyenek — nem csak a tanpályán.
+      </p>
+
+      <!-- CTAs -->
+      <div class="fade-up delay-3 flex flex-wrap gap-4 items-center">
+        <a href="#courses"
+           class="bg-bark text-cream px-8 py-4 rounded-full font-medium hover:bg-accent transition-colors duration-300">
+          Tanfolyamok
+        </a>
+      </div>
+
+
+
+    </div>
+  </section>
+
+
+  <!-- ===================== FEATURES ===================== -->
+  <section id="features" class="relative z-10 px-8 md:px-16 py-28 max-w-6xl mx-auto">
+
+    <!-- Section header -->
+    <div class="mb-16 fade-up">
+      <h2 class="font-display text-4xl md:text-5xl max-w-lg leading-snug">
+        Tanfolyamok célja.
+      </h2>
+    </div>
+
+    <!-- Feature grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <!-- Card 1 -->
+      <div class="feature-card fade-up delay-1 bg-bark text-cream rounded-2xl p-8">
+        <div class="text-3xl mb-6">🐕</div>
+        <h3 class="font-display text-2xl mb-3">Mindennapi kutyás szituációk</h3>
+        <p class="text-cream text-sm leading-relaxed font-light">
+          Megtanulod kezelni azokat a helyzeteket, amelyekkel minden nap szembesülsz — legyen szó idegenekkel való találkozásról, más kutyákkal való interakcióról vagy a városi forgatagról.
+        </p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="feature-card fade-up delay-2 bg-sand/70 border border-ink/10 rounded-2xl p-8">
+        <div class="text-3xl mb-6">🚫</div>
+        <h3 class="font-display text-2xl mb-3">Étel felévése az utcán</h3>
+        <p class="text-ink text-sm leading-relaxed font-light">
+          Egy egyszerű, de életmentő készség. Megtanítjuk a kutyádnak, hogy semmit ne vegyen fel a földről — akár csábító illatok, akár eldobott falatok várják az úton.
+        </p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="feature-card fade-up delay-3 bg-accent text-cream rounded-2xl p-8">
+        <div class="text-3xl mb-6">📣</div>
+        <h3 class="font-display text-2xl mb-3">Visszahívás</h3>
+        <p class="text-cream text-sm leading-relaxed font-light">
+          A visszahívás az egyik legfontosabb parancs — és az egyik legtöbb türelmet igénylő. Módszereinkkel megbízható, örömteli visszahívást érhetsz el bármilyen helyzetben.
+        </p>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="feature-card fade-up delay-1 bg-sand/70 border border-ink/10 rounded-2xl p-8">
+        <div class="text-3xl mb-6">🦮</div>
+        <h3 class="font-display text-2xl mb-3">Ne húzzon a pórázon</h3>
+        <p class="text-ink text-sm leading-relaxed font-light">
+          Kellemes séták, húzás nélkül. Megtanítjuk a kutyádnak, hogy laza pórázon járjon melletted — mert a közös séta élmény legyen, nem küzdelem.
+        </p>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="feature-card fade-up delay-2 bg-bark text-cream rounded-2xl p-8">
+        <div class="text-3xl mb-6">🧘</div>
+        <h3 class="font-display text-2xl mb-3">Nyugodt várakozás</h3>
+        <p class="text-cream text-sm leading-relaxed font-light">
+          Étteremben, rendelőben vagy vendégségben — a kutyád képes lesz türelmesen, stressz nélkül várakozni melletted, bárhol is legyetek.
+        </p>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="feature-card fade-up delay-3 bg-olive text-cream rounded-2xl p-8">
+        <div class="text-3xl mb-6">🤝</div>
+        <h3 class="font-display text-2xl mb-3">Gazdi-kutya kapcsolat</h3>
+        <p class="text-cream text-sm leading-relaxed font-light">
+          A képzés alapja a bizalom. Erősítjük a köztetek lévő kapcsolatot, hogy a kutyád ne félelemből, hanem együttműködésből hallgasson rád.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  
+  <hr class="rule mx-8 md:mx-16" />
+
+  <!-- ===================== COURSES ===================== -->
+  <section id="courses" class="relative z-10 px-8 md:px-16 py-28 max-w-6xl mx-auto">
+
+    <div class="mb-16 fade-up">
+      <h2 class="font-display text-4xl md:text-5xl max-w-lg leading-snug">
+        Induló tanfolyamok.
+      </h2>
+    </div>
+
+    <div class="courses-scroll">
+      <div class="flex gap-8 w-max">
+
+      <!-- Course — active -->
+      <div class="feature-card fade-up delay-1 w-80 shrink-0 bg-sand/70 border border-ink/10 rounded-2xl overflow-hidden flex flex-col">
+        <div class="relative h-64 overflow-hidden">
+          <img data-asset="DS-20260322-34.JPEG" alt="Alapfokú tanfolyam" class="w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-t from-bark/55 to-transparent"></div>
+          <span class="absolute top-4 left-4 bg-accent text-cream text-xs font-medium px-3 py-1 rounded-full">Következő</span>
+        </div>
+        <div class="p-8 flex flex-col flex-1">
+          <h3 class="font-display text-2xl mb-3">Alapfokú tanfolyam</h3>
+          <p class="text-ink text-sm leading-relaxed font-light mb-6">
+            Ideális kezdőknek és minden kutyatulajdonosnak, aki szilárd alapokat szeretne lerakni. Megtanuljuk az alapparancsokat, a pórázon való sétát és az alapvető viselkedési szabályokat.
+          </p>
+          <div class="mt-auto space-y-2 text-sm text-ink mb-6">
+            <div class="flex items-center gap-2">
+              <span>📅</span>
+              <span>2026. szeptember 4.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span>🔄</span>
+              <span>10 hét, szombat, vasárnap</span>
+            </div>
+          </div>
+          <a href="mailto:dogsolutionbudapest@gmail.com?subject=Jelentkezés – Alapfokú tanfolyam"
+             class="inline-flex items-center justify-center gap-2 bg-bark text-cream px-6 py-3 rounded-full text-sm font-medium hover:bg-accent transition-colors duration-300 w-full text-center">
+            Jelentkezem →
+          </a>
+        </div>
+      </div>
+
+      <!-- Course — ongoing -->
+      <div class="feature-card fade-up delay-2 w-80 shrink-0 bg-sand/70 border border-ink/10 rounded-2xl overflow-hidden flex flex-col">
+        <div class="relative h-64 overflow-hidden">
+          <img data-asset="DS-20260322-29.JPEG" alt="Alapfokú tanfolyam" class="w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-t from-bark/55 to-transparent"></div>
+          <span class="absolute top-4 left-4 bg-olive text-cream text-xs font-medium px-3 py-1 rounded-full">Folyamatban</span>
+        </div>
+        <div class="p-8 flex flex-col flex-1">
+          <h3 class="font-display text-2xl mb-3">Alapfokú tanfolyam</h3>
+          <p class="text-ink text-sm leading-relaxed font-light mb-6">
+            Ideális kezdőknek és minden kutyatulajdonosnak, aki szilárd alapokat szeretne lerakni. Megtanuljuk az alapparancsokat, a pórázon való sétát és az alapvető viselkedési szabályokat.
+          </p>
+          <div class="mt-auto space-y-2 text-sm text-ink mb-6">
+            <div class="flex items-center gap-2">
+              <span>📅</span>
+              <span>2026. május 12.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span>🔄</span>
+              <span>10 hét, szombat, vasárnap</span>
+            </div>
+          </div>
+          <a href="mailto:dogsolutionbudapest@gmail.com?subject=Jelentkezés – Alapfokú tanfolyam (zajló)"
+             class="inline-flex items-center justify-center gap-2 bg-bark text-cream px-6 py-3 rounded-full text-sm font-medium hover:bg-accent transition-colors duration-300 w-full text-center">
+            Jelentkezem →
+          </a>
+        </div>
+      </div>
+
+      <!-- Course 1 — completed -->
+      <div class="feature-card fade-up delay-1 course-card-completed w-80 shrink-0 bg-sand/70 border border-ink/10 rounded-2xl overflow-hidden flex flex-col opacity-50">
+        <div class="relative h-64 overflow-hidden">
+          <img data-asset="alapfoku-course-1.JPEG" alt="Alapfokú tanfolyam" class="w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-t from-bark/55 to-transparent"></div>
+          <span class="absolute top-4 left-4 bg-bark text-cream text-xs font-medium px-3 py-1 rounded-full">Befejezett</span>
+        </div>
+        <div class="p-8 flex flex-col flex-1">
+          <h3 class="font-display text-2xl mb-3">Alapfokú tanfolyam</h3>
+          <p class="text-ink text-sm leading-relaxed font-light mb-6">
+            Ideális kezdőknek és minden kutyatulajdonosnak, aki szilárd alapokat szeretne lerakni. Megtanuljuk az alapparancsokat, a pórázon való sétát és az alapvető viselkedési szabályokat.
+          </p>
+          <div class="mt-auto space-y-2 text-sm text-ink mb-6">
+            <div class="flex items-center gap-2">
+              <span>📅</span>
+              <span>2025. december 6.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span>🔄</span>
+              <span>10 hét, szombat, vasárnap</span>
+            </div>
+          </div>
+          <a href="mailto:dogsolutionbudapest@gmail.com?subject=Jelentkezés – Alapfokú tanfolyam"
+             class="inline-flex items-center justify-center gap-2 bg-bark text-cream px-6 py-3 rounded-full text-sm font-medium hover:bg-accent transition-colors duration-300 w-full text-center">
+            Jelentkezem →
+          </a>
+        </div>
+      </div>
+
+      <!-- Course 2 — completed -->
+      <div class="feature-card fade-up delay-2 course-card-completed w-80 shrink-0 bg-sand/70 border border-ink/10 rounded-2xl overflow-hidden flex flex-col opacity-50">
+        <div class="relative h-64 overflow-hidden">
+          <img data-asset="DS-20260322-103.JPEG" alt="Középfokú tanfolyam" class="w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-t from-bark/55 to-transparent"></div>
+          <span class="absolute top-4 left-4 bg-bark text-cream text-xs font-medium px-3 py-1 rounded-full">Befejezett</span>
+        </div>
+        <div class="p-8 flex flex-col flex-1">
+          <h3 class="font-display text-2xl mb-3">Középfokú tanfolyam</h3>
+          <p class="text-ink text-sm leading-relaxed font-light mb-6">
+            Azoknak, akik már ismerik az alapokat és szeretnék mélyíteni a kapcsolatukat kutyájukkal. Összetettebb gyakorlatok, szabadon engedett munka és fejlett visszahívás.
+          </p>
+          <div class="mt-auto space-y-2 text-sm text-ink mb-6">
+            <div class="flex items-center gap-2">
+              <span>📅</span>
+              <span>2026. március 14.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span>🔄</span>
+              <span>10 hét, szombat, vasárnap</span>
+            </div>
+          </div>
+          <a href="mailto:dogsolutionbudapest@gmail.com?subject=Jelentkezés – Középfokú tanfolyam"
+             class="inline-flex items-center justify-center gap-2 bg-bark text-cream px-6 py-3 rounded-full text-sm font-medium hover:bg-accent transition-colors duration-300 w-full text-center">
+            Jelentkezem →
+          </a>
+        </div>
+      </div>
+
+      <!-- Course 3 — completed -->
+      <div class="feature-card fade-up delay-3 course-card-completed w-80 shrink-0 bg-sand/70 border border-ink/10 rounded-2xl overflow-hidden flex flex-col opacity-50">
+        <div class="relative h-64 overflow-hidden">
+          <img data-asset="DS-20260322-86.JPEG" alt="Középfokú tanfolyam – őszi" class="w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-t from-bark/55 to-transparent"></div>
+          <span class="absolute top-4 left-4 bg-bark text-cream text-xs font-medium px-3 py-1 rounded-full">Befejezett</span>
+        </div>
+        <div class="p-8 flex flex-col flex-1">
+          <h3 class="font-display text-2xl mb-3">Középfokú tanfolyam</h3>
+          <p class="text-ink text-sm leading-relaxed font-light mb-6">
+            Az őszi sorozat már lezárult, de következő időpontunkra már lehet érdeklődni. Iratkozz fel és értesítünk az új dátumokról elsők között.
+          </p>
+          <div class="mt-auto space-y-2 text-sm text-ink mb-6">
+            <div class="flex items-center gap-2">
+              <span>📅</span>
+              <span>2025. szeptember 20.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span>🔄</span>
+              <span>10 hét, szombat, vasárnap</span>
+            </div>
+          </div>
+          <a href="mailto:dogsolutionbudapest@gmail.com?subject=Jelentkezés – Középfokú tanfolyam"
+             class="inline-flex items-center justify-center gap-2 bg-bark text-cream px-6 py-3 rounded-full text-sm font-medium hover:bg-accent transition-colors duration-300 w-full text-center">
+            Jelentkezem →
+          </a>
+        </div>
+      </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule mx-8 md:mx-16" />
+
+
+  <!-- ===================== ABOUT / HOW IT WORKS ===================== -->
+  <section id="about" class="relative z-10 px-8 md:px-16 py-28 max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+
+      <!-- Text -->
+      <div>
+        <h2 class="fade-up delay-1 font-display text-4xl md:text-5xl leading-snug mb-6">
+          Rólam
+        </h2>
+        <p class="fade-up delay-1 text-ink text-base leading-relaxed font-light mb-10">
+          Csörgő Balázs vagyok, a Dog Solution alapítója. Több mint tíz éve dolgozom kutyakiképzőként, és hiszek abban, hogy a legfontosabb tanulságok nem a tanpályán, hanem a mindennapokban történnek.
+        </p>
+        <div class="space-y-8">
+          <div class="fade-up delay-1">
+            <h4 class="font-medium mb-1">Így született a Dog Solution</h4>
+            <p class="text-ink text-sm leading-relaxed">Kezdetben terápiás kutyákkal dolgoztam, majd egyre többen kerestek meg különböző nehézségekkel: félelem, rossz szocializáció, szorongás. Eleinte házhoz jártam, ott zajlott a képzés — így vált velem eggyé a Dog Solution, és ma már csoportban is dolgozom.</p>
+          </div>
+          <div class="fade-up delay-2">
+            <h4 class="font-medium mb-1">Tudományos alapok, emberközpontú szemlélet</h4>
+            <p class="text-ink text-sm leading-relaxed">Etológiai ismeretekre és a legfrissebb kutatásokra támaszkodom. Hiszek a pozitív megerősítésben, és abban, hogy a gazdi-kutya kapcsolat a városi élet valós helyzeteiben épül fel — a forgalmas utcákon, a parkokban és a mindennapi séták során.</p>
+          </div>
+          <div class="fade-up delay-3">
+            <h4 class="font-medium mb-1">Értsd a kutyád! — könyv és YouTube</h4>
+            <p class="text-ink text-sm leading-relaxed">Az <em>Értsd a kutyád!</em> című kézikönyv társszerzője vagyok Udvarhelyi-Tóth Kata biológussal: tudományos alapokon, mégis közérthetően mutatjuk be, hogyan értheted meg jobban a négylábú társad viselkedését. YouTube-csatornámon tippeket és tanulságokat osztok meg a mindennapi kutyázáshoz.</p>
+          </div>
+        </div>
+        <div class="fade-up delay-3 flex flex-wrap gap-4 mt-10">
+          <a href="https://www.youtube.com/@dogsolution5051" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 border border-ink/20 text-ink px-6 py-3 rounded-full text-sm font-medium hover:bg-bark hover:text-cream transition-colors duration-300">
+            YouTube csatorna →
+          </a>
+          <a href="https://open.spotify.com/show/5ACNEApCONbSNBoIIKRXXo?si=ca949b97ef8a4b0d" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 border border-ink/20 text-ink px-6 py-3 rounded-full text-sm font-medium hover:bg-bark hover:text-cream transition-colors duration-300">
+            Spotify →
+          </a>
+          <a href="https://www.libri.hu/konyv/csorgo_balazs.ertsd-a-kutyad.html" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 border border-ink/20 text-ink px-6 py-3 rounded-full text-sm font-medium hover:bg-bark hover:text-cream transition-colors duration-300">
+            A könyv →
+          </a>
+        </div>
+      </div>
+
+      <!-- Photo -->
+      <div class="fade-up delay-2 rounded-3xl overflow-hidden aspect-square">
+        <img data-asset="482356670_2692554724287238_224605854178066186_n.jpg" alt="Csörgő Balázs kutyakiképző" class="w-full h-full object-cover" />
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="rule mx-8 md:mx-16" />
+
+
+  <!-- ===================== CONTACT ===================== -->
+  <section id="contact" class="relative z-10 px-8 md:px-16 py-28 max-w-6xl mx-auto">
+    <div class="text-center mb-16 fade-up">
+      <h2 class="font-display text-4xl md:text-5xl leading-snug">Lépj velünk kapcsolatba.</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl mx-auto">
+      <a href="tel:+36309148883" class="fade-up delay-1 flex items-center gap-5 bg-sand/70 border border-ink/10 rounded-2xl p-8 hover:translate-y-[-4px] hover:shadow-lg transition-all duration-300">
+        <span class="flex-shrink-0 w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center text-ink text-xl">&#9742;</span>
+        <div>
+          <p class="text-xs text-ink uppercase tracking-widest mb-1">Telefon</p>
+          <p class="font-medium">+36 30 914 8883</p>
+        </div>
+      </a>
+      <a href="mailto:info@dogsolution.hu" class="fade-up delay-2 flex items-center gap-5 bg-sand/70 border border-ink/10 rounded-2xl p-8 hover:translate-y-[-4px] hover:shadow-lg transition-all duration-300">
+        <span class="flex-shrink-0 w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center text-ink text-xl">&#9993;</span>
+        <div>
+          <p class="text-xs text-ink uppercase tracking-widest mb-1">Email</p>
+          <p class="font-medium">info@dogsolution.hu</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <hr class="rule mx-8 md:mx-16" />
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="relative z-10 border-t border-ink px-8 md:px-16 py-16 max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-16 items-start">
+
+      <!-- Brand col -->
+      <div>
+        <a href="#" class="flex items-center gap-3 mb-4">
+          <img data-asset="ds_logo_transparent.svg" alt="Dogsolution logo" class="brand-logo-footer" />
+          <span class="font-display text-xl font-bold">Dogsolution</span>
+        </a>
+        <p class="text-ink text-sm leading-relaxed font-light max-w-xs">
+          Budapesti kutyakiképző iskola — tanfolyamokkal és személyre szabott képzéssel segítünk, hogy kutyáddal magabiztosan és szabadabban élhess a mindennapokban.
+        </p>
+      </div>
+
+      <!-- Nav links -->
+      <div>
+        <h5 class="text-xs font-medium tracking-widest uppercase mb-5 text-ink">Navigáció</h5>
+        <ul class="space-y-3 text-sm text-ink">
+          <li><a href="#about"     class="hover:text-accent transition-colors">Rólam</a></li>
+          <li><a href="#courses"   class="hover:text-accent transition-colors">Tanfolyamok</a></li>
+          <li><a href="#contact"   class="hover:text-accent transition-colors">Kapcsolat</a></li>
+        </ul>
+      </div>
+
+      <!-- Social -->
+      <div>
+        <h5 class="text-xs font-medium tracking-widest uppercase mb-5 text-ink">Follow us</h5>
+        <div class="flex gap-4">
+
+          <!-- Facebook -->
+          <a href="https://www.facebook.com/dogsolutionbudapest" target="_blank" rel="noopener" aria-label="Facebook"
+             class="w-10 h-10 border border-ink/20 rounded-full flex items-center justify-center hover:border-accent hover:text-accent transition-colors duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+            </svg>
+          </a>
+
+          <!-- Instagram -->
+          <a href="https://www.instagram.com/dog.solution" target="_blank" rel="noopener" aria-label="Instagram"
+             class="w-10 h-10 border border-ink/20 rounded-full flex items-center justify-center hover:border-accent hover:text-accent transition-colors duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+          </a>
+
+          <!-- Spotify -->
+          <a href="https://open.spotify.com/show/5ACNEApCONbSNBoIIKRXXo?si=b56eaafb9a684289" target="_blank" rel="noopener" aria-label="Spotify"
+             class="w-10 h-10 border border-ink/20 rounded-full flex items-center justify-center hover:border-accent hover:text-accent transition-colors duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.623.623 0 0 1-.857.208c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 1 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.623.623 0 0 1 .207.856zm1.224-2.72a.78.78 0 0 1-1.072.257C14.3 12.4 11 11.9 7.915 12.81a.78.78 0 0 1-.43-1.498c3.492-1.003 7.129-.517 9.867 1.32a.78.78 0 0 1 .458.971zm.105-2.835C15.19 9.145 10.9 9 7.5 9.977a.937.937 0 1 1-.54-1.795C10.763 7.1 15.5 7.27 18.5 9.16a.937.937 0 0 1-.585 1.71z"/>
+            </svg>
+          </a>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="border-t border-ink/15 pt-8 flex flex-wrap gap-4 justify-between items-center text-xs text-ink">
+      <p>© 2026 Dogsolution. All rights reserved.</p>
+      <div class="flex gap-6">
+        <a href="#" class="hover:text-ink transition-colors">Privacy Policy</a>
+        <a href="#" class="hover:text-ink transition-colors">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ===================== SCRIPTS ===================== -->
+  <script>
+    // Mobile menu toggle
+    const toggle = document.getElementById('menu-toggle');
+    const menu   = document.getElementById('mobile-menu');
+    toggle.addEventListener('click', () => menu.classList.toggle('hidden'));
+
+    // Close mobile menu on link click
+    menu.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => menu.classList.add('hidden'));
+    });
+
+    // Scroll fade-up animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
