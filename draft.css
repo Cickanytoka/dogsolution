@@ -504,8 +504,9 @@ html:not(.js) .flip-face::after { display: none; }
   .vcar-track.at-end { --fade-r: 0px; }
 }
 
-/* Mobile: Rólam image edge to edge; roomier gap between course cards */
+/* Mobile: Rólam image fills the column (keeps padding, radius, 3:4); roomier gap between course cards */
 @media (max-width: 899px) {
-  .about-img { width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); border-radius: 0; aspect-ratio: 4 / 5; }
+  .about-img { width: 100%; max-width: none; }
   .course-grid { gap: 2rem; }
+  #rolunk .split { gap: 1.25rem; }
 }
