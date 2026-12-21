@@ -470,7 +470,8 @@ main > section.section:not(.section--alt):not(.section--dark) { background: var(
   .site-footer a:not(.btn):not(.social a), .contact-card dd a, .hero-trust a, .form a { display: inline-flex; align-items: center; min-height: 44px; }
   .site-footer .footer-grid li, .site-footer .footer-grid dd { margin: 0; }
   #velemenyek a[href*="google.com/maps"] { display: inline-flex; align-items: center; min-height: 44px; }
-  .kb-inline { min-height: 44px; padding: .25rem .9rem; font-size: .85rem; }
+  .kb-inline { position: relative; margin-inline: .3rem; }
+  .kb-inline::after { content: ""; position: absolute; inset: -11px -4px; }
   .field input[type="checkbox"] { width: 24px; height: 24px; margin: 10px; }
   .field:has(input[type="checkbox"]) label, label:has(input[name="gdpr"]) { min-height: 44px; display: flex; align-items: center; }
 }
@@ -478,3 +479,33 @@ main > section.section:not(.section--alt):not(.section--dark) { background: var(
 .card-media { position: relative; isolation: isolate; }
 .card-media::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #566b4d; mix-blend-mode: color; opacity: .28; pointer-events: none; }
 .card-media::after { content: ""; position: absolute; inset: 0; z-index: 2; background: rgba(55, 70, 50, .11); pointer-events: none; }
+
+/* Flip-card affordance: small "turn" badge on both faces + subtle hover lift */
+.flip-face::after { content: ""; position: absolute; right: .75rem; bottom: .75rem; width: 30px; height: 30px; border-radius: 50%; background: rgba(246,241,231,.2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F6F1E7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.5-5.8'/%3E%3Cpath d='M20 4v5h-5'/%3E%3C/svg%3E") center / 16px no-repeat; border: 1px solid rgba(246,241,231,.45); transition: transform .3s, background-color .3s; pointer-events: none; }
+.flip-back { position: relative; }
+.flip-btn:hover .flip-face::after, .flip-btn:focus-visible .flip-face::after { transform: rotate(90deg); background-color: rgba(246,241,231,.35); }
+.flip-btn { transition: transform .25s; }
+@media (hover: hover) { .flip-btn:hover { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .flip-btn, .flip-face::after { transition: none; } .flip-btn:hover { transform: none; } }
+html:not(.js) .flip-face::after { display: none; }
+
+/* Mobile hero: show the dog (right of frame), copy sits at the bottom on a strong bottom fade */
+@media (max-width: 700px) {
+  .hero { align-items: flex-end; min-height: min(92svh, 760px); }
+  .hero > img.hero-slide { object-position: 76% 50% !important; }
+  .hero::before { background: linear-gradient(to bottom, rgba(var(--hero-shade),0) 0%, rgba(var(--hero-shade),0) 25%, rgba(var(--hero-shade),.6) 52%, rgba(var(--hero-shade),.88) 78%, rgba(var(--hero-shade),.95) 100%) !important; }
+  .hero .hero-inner { padding-bottom: var(--sp-5); }
+}
+
+/* Mobile: much subtler edge fade on the video carousel */
+@media (max-width: 700px) {
+  .vcar-track { --fade-r: 16px; }
+  .vcar-track.scrolled { --fade-l: 10px; }
+  .vcar-track.at-end { --fade-r: 0px; }
+}
+
+/* Mobile: Rólam image edge to edge; roomier gap between course cards */
+@media (max-width: 899px) {
+  .about-img { width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); border-radius: 0; aspect-ratio: 4 / 5; }
+  .course-grid { gap: 2rem; }
+}
